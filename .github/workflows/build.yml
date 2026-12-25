@@ -1,0 +1,13 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[ -f project.yml ] || unzip -o vbanke.zip'
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild -project VBanke.xcodeproj -target VBanke -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build
+      - run: mkdir Payload && cp -r build/Release-iphoneos/VBanke.app Payload/ && zip -r VBanke.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: VBanke, path: VBanke.ipa }
